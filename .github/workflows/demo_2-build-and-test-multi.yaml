@@ -1,21 +1,27 @@
-name: '[Demo_1] Build & Test'
-run-name: Simple Build & Test 
+name: '[Demo_2] Build & Test - Multi'
+run-name: Multi Platform Build & Test 
 
 on:
   workflow_dispatch: 
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   BUILD_TYPE: Debug
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    strategy:
+      #fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    runs-on: ${{matrix.os}}
 
     steps:
       - uses: actions/checkout@v4
@@ -27,4 +33,4 @@ jobs:
         run: cmake --build build/ --config ${{env.BUILD_TYPE}}
 
       - name: Run Tests
-        run: ctest --test-dir build/
+        run: ctest --test-dir build/  
